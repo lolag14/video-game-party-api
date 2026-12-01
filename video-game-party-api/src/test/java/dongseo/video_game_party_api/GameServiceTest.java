@@ -1,12 +1,14 @@
 package dongseo.video_game_party_api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,5 +32,12 @@ class GameServiceTest {
 
 		assertEquals(List.of(amongUs), service.list());
 		verify(games).findAll(Sort.by("id"));
+	}
+
+	@Test
+	void findReturnsTheGame() {
+		when(games.findById(3L)).thenReturn(Optional.of(amongUs));
+
+		assertSame(amongUs, service.find(3L));
 	}
 }

@@ -3,6 +3,7 @@ package dongseo.video_game_party_api;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,5 +22,10 @@ public class GameController {
 		return gameService.list().stream()
 				.map(GameResponse::from)
 				.toList();
+	}
+
+	@GetMapping("/{id}")
+	public GameResponse findGame(@PathVariable Long id) {
+		return GameResponse.from(gameService.find(id));
 	}
 }

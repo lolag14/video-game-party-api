@@ -17,4 +17,8 @@ public class GameService {
 	public List<Game> list() {
 		return games.findAll(Sort.by("id"));
 	}
+
+	public Game find(Long id) {
+		return games.findById(id).orElseThrow();
+	}
 }
