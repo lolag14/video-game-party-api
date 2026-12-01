@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -16,6 +17,13 @@ public class GlobalExceptionHandler {
 			NotFoundException e, HttpServletRequest request) {
 		return reply(HttpStatus.NOT_FOUND,
 				e.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<ErrorBody> wrongType(
+			MethodArgumentTypeMismatchException e, HttpServletRequest request) {
+		return reply(HttpStatus.BAD_REQUEST,
+				"'" + e.getName() + "' has the wrong type", request, List.of());
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
