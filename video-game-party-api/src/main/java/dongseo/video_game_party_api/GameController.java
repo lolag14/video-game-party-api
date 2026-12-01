@@ -19,7 +19,7 @@ public class GameController {
 
 	@GetMapping
 	public List<GameResponse> listGames() {
-		return gameService.list().stream()
+		return gameService.list(null).stream()
 				.map(GameResponse::from)
 				.toList();
 	}

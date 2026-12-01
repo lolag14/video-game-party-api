@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,8 +33,18 @@ class GameServiceTest {
 	void listReturnsEveryGameSortedById() {
 		when(games.findAll(any(Sort.class))).thenReturn(List.of(amongUs));
 
-		assertEquals(List.of(amongUs), service.list());
+		assertEquals(List.of(amongUs), service.list(null));
 		verify(games).findAll(Sort.by("id"));
+		verify(games, never()).findByPlayers(anyInt());
+	}
+
+	@Test
+	void listWithPlayersUsesTheRangeQuery() {
+		when(games.findByPlayers(6)).thenReturn(List.of(amongUs));
+
+		assertEquals(List.of(amongUs), service.list(6));
+		verify(games).findByPlayers(6);
+		verify(games, never()).findAll(any(Sort.class));
 	}
 
 	@Test

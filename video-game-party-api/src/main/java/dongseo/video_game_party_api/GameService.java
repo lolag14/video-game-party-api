@@ -14,8 +14,11 @@ public class GameService {
 		this.games = games;
 	}
 
-	public List<Game> list() {
-		return games.findAll(Sort.by("id"));
+	public List<Game> list(Integer players) {
+		if (players == null) {
+			return games.findAll(Sort.by("id"));
+		}
+		return games.findByPlayers(players);
 	}
 
 	public Game find(Long id) {
