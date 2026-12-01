@@ -26,6 +26,13 @@ public class GlobalExceptionHandler {
 				"'" + e.getName() + "' has the wrong type", request, List.of());
 	}
 
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<ErrorBody> badRequest(
+			IllegalArgumentException e, HttpServletRequest request) {
+		return reply(HttpStatus.BAD_REQUEST,
+				e.getMessage(), request, List.of());
+	}
+
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
 			HttpServletRequest request,
 			List<ErrorBody.FieldMessage> fieldErrors) {

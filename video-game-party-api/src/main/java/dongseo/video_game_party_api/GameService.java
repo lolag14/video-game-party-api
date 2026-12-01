@@ -18,6 +18,9 @@ public class GameService {
 		if (players == null) {
 			return games.findAll(Sort.by("id"));
 		}
+		if (players < 1) {
+			throw new IllegalArgumentException("players must be a whole number of at least 1");
+		}
 		return games.findByPlayers(players);
 	}
 

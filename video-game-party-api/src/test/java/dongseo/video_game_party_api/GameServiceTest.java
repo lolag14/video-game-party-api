@@ -48,6 +48,15 @@ class GameServiceTest {
 	}
 
 	@Test
+	void listRefusesPlayersBelowOne() {
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.list(0));
+		assertEquals("players must be a whole number of at least 1", exception.getMessage());
+
+		assertThrows(IllegalArgumentException.class, () -> service.list(-3));
+	}
+
+	@Test
 	void findReturnsTheGame() {
 		when(games.findById(3L)).thenReturn(Optional.of(amongUs));
 
