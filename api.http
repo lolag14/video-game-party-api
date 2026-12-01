@@ -9,3 +9,15 @@ GET http://localhost:8080/api/games/99
 
 ### 4. Id is not a number (expect 400)
 GET http://localhost:8080/api/games/abc
+
+### 5. Games for 4 players (expect 3: Overcooked 2, Among Us, Rocket League)
+GET http://localhost:8080/api/games?players=4
+
+### 6. Games for 10 players (expect 1: Among Us)
+GET http://localhost:8080/api/games?players=10
+
+### 7. players below 1 (expect 400 players must be a whole number of at least 1)
+GET http://localhost:8080/api/games?players=0
+
+### 8. players is not a number (expect 400)
+GET http://localhost:8080/api/games?players=abc
