@@ -21,3 +21,15 @@ GET http://localhost:8080/api/games?players=0
 
 ### 8. players is not a number (expect 400)
 GET http://localhost:8080/api/games?players=abc
+
+### 9. Create a game (expect 201 and a Location header /api/games/5)
+POST http://localhost:8080/api/games
+Content-Type: application/json
+
+{ "name": "Mario Kart 8", "genre": "racing", "minPlayers": 1, "maxPlayers": 4, "releaseYear": 2014 }
+
+### 10. maxPlayers below minPlayers (expect 400 maxPlayers must be at least minPlayers)
+POST http://localhost:8080/api/games
+Content-Type: application/json
+
+{ "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
