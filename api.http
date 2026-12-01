@@ -39,3 +39,9 @@ POST http://localhost:8080/api/games
 Content-Type: application/json
 
 { "name": "", "genre": "co-op", "minPlayers": 0, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 12. Body is not JSON (expect 400 request body is not valid JSON)
+POST http://localhost:8080/api/games
+Content-Type: application/json
+
+{ "name": "Oops",

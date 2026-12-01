@@ -3,9 +3,10 @@ package dongseo.video_game_party_api;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -44,6 +45,13 @@ public class GlobalExceptionHandler {
 				.toList();
 		return reply(HttpStatus.BAD_REQUEST,
 				"request has invalid fields", request, fields);
+	}
+
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ErrorBody> unreadableBody(
+			HttpMessageNotReadableException e, HttpServletRequest request) {
+		return reply(HttpStatus.BAD_REQUEST,
+				"request body is not valid JSON", request, List.of());
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
