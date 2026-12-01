@@ -72,4 +72,25 @@ class GameServiceTest {
 
 		assertEquals("game 99 not found", exception.getMessage());
 	}
+
+	@Test
+	void createSavesTheGame() {
+		when(games.save(any(Game.class))).thenAnswer(call -> call.getArgument(0));
+
+		Game saved = service.create(new GameRequest("Mario Kart 8", "racing", 1, 4, 2014));
+
+		assertEquals("Mario Kart 8", saved.getName());
+		assertEquals(4, saved.getMaxPlayers());
+	}
+
+	@Test
+	void createRefusesMaxPlayersBelowMinPlayers() {
+		GameRequest broken = new GameRequest("Broken", "co-op", 4, 2, 2020);
+
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.create(broken));
+
+		assertEquals("maxPlayers must be at least minPlayers", exception.getMessage());
+		verify(games, never()).save(any(Game.class));
+	}
 }

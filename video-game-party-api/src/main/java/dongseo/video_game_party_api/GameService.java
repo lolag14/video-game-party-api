@@ -28,4 +28,16 @@ public class GameService {
 		return games.findById(id)
 				.orElseThrow(() -> new NotFoundException("game " + id + " not found"));
 	}
+
+	public Game create(GameRequest request) {
+		checkRange(request.minPlayers(), request.maxPlayers());
+		return games.save(new Game(null, request.name(), request.genre(),
+				request.minPlayers(), request.maxPlayers(), request.releaseYear()));
+	}
+
+	private void checkRange(int minPlayers, int maxPlayers) {
+		if (maxPlayers < minPlayers) {
+			throw new IllegalArgumentException("maxPlayers must be at least minPlayers");
+		}
+	}
 }
