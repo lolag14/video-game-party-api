@@ -45,3 +45,21 @@ POST http://localhost:8080/api/games
 Content-Type: application/json
 
 { "name": "Oops",
+
+### 13. Replace a game (expect 200 and the new name)
+PUT http://localhost:8080/api/games/5
+Content-Type: application/json
+
+{ "name": "Mario Kart 8 Deluxe", "genre": "racing", "minPlayers": 1, "maxPlayers": 4, "releaseYear": 2017 }
+
+### 14. Replace a missing game (expect 404)
+PUT http://localhost:8080/api/games/99
+Content-Type: application/json
+
+{ "name": "Ghost", "genre": "co-op", "minPlayers": 1, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 15. Replace with maxPlayers below minPlayers (expect 400)
+PUT http://localhost:8080/api/games/5
+Content-Type: application/json
+
+{ "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
