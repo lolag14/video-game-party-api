@@ -1,5 +1,6 @@
 package dongseo.video_game_party_api;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,18 @@ public class GameService {
 		game.update(request.name(), request.genre(), request.minPlayers(),
 				request.maxPlayers(), request.releaseYear());
 		return game;
+	}
+
+	public void delete(Long id) {
+		if (!games.existsById(id)) {
+			throw new NotFoundException("game " + id + " not found");
+		}
+		try {
+			games.deleteById(id);
+			games.flush();
+		} catch (DataIntegrityViolationException e) {
+			throw new ConflictException("game " + id + " has parties");
+		}
 	}
 
 	private void checkRange(int minPlayers, int maxPlayers) {

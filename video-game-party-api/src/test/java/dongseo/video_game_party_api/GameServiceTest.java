@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +16,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 
 class GameServiceTest {
@@ -112,5 +114,33 @@ class GameServiceTest {
 
 		assertThrows(IllegalArgumentException.class, () -> service.update(99L, broken));
 		verify(games, never()).findById(any());
+	}
+
+	@Test
+	void deleteRemovesAnExistingGame() {
+		when(games.existsById(3L)).thenReturn(true);
+
+		service.delete(3L);
+
+		verify(games).deleteById(3L);
+	}
+
+	@Test
+	void deleteRefusesAMissingGame() {
+		when(games.existsById(99L)).thenReturn(false);
+
+		assertThrows(NotFoundException.class, () -> service.delete(99L));
+		verify(games, never()).deleteById(any());
+	}
+
+	@Test
+	void deleteTurnsAForeignKeyErrorIntoConflict() {
+		when(games.existsById(4L)).thenReturn(true);
+		doThrow(new DataIntegrityViolationException("fk")).when(games).deleteById(4L);
+
+		ConflictException exception = assertThrows(ConflictException.class,
+				() -> service.delete(4L));
+
+		assertEquals("game 4 has parties", exception.getMessage());
 	}
 }

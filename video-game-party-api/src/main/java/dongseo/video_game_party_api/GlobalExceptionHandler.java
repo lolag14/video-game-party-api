@@ -54,6 +54,13 @@ public class GlobalExceptionHandler {
 				"request body is not valid JSON", request, List.of());
 	}
 
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<ErrorBody> conflict(
+			ConflictException e, HttpServletRequest request) {
+		return reply(HttpStatus.CONFLICT,
+				e.getMessage(), request, List.of());
+	}
+
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
 			HttpServletRequest request,
 			List<ErrorBody.FieldMessage> fieldErrors) {
