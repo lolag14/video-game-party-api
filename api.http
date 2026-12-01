@@ -33,3 +33,9 @@ POST http://localhost:8080/api/games
 Content-Type: application/json
 
 { "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 11. Blank name and minPlayers 0 (expect 400 with two fieldErrors)
+POST http://localhost:8080/api/games
+Content-Type: application/json
+
+{ "name": "", "genre": "co-op", "minPlayers": 0, "maxPlayers": 2, "releaseYear": 2020 }

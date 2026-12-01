@@ -3,6 +3,7 @@ package dongseo.video_game_party_api;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,6 +32,18 @@ public class GlobalExceptionHandler {
 			IllegalArgumentException e, HttpServletRequest request) {
 		return reply(HttpStatus.BAD_REQUEST,
 				e.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	public ResponseEntity<ErrorBody> invalidFields(
+			MethodArgumentNotValidException e, HttpServletRequest request) {
+		List<ErrorBody.FieldMessage> fields = e.getBindingResult()
+				.getFieldErrors().stream()
+				.map(fieldError -> new ErrorBody.FieldMessage(
+						fieldError.getField(), fieldError.getDefaultMessage()))
+				.toList();
+		return reply(HttpStatus.BAD_REQUEST,
+				"request has invalid fields", request, fields);
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
