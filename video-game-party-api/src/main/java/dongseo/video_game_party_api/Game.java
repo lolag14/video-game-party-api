@@ -52,4 +52,12 @@ public class Game {
 	public int getReleaseYear() {
 		return releaseYear;
 	}
+
+	public void update(String name, String genre, int minPlayers, int maxPlayers, int releaseYear) {
+		this.name = name;
+		this.genre = genre;
+		this.minPlayers = minPlayers;
+		this.maxPlayers = maxPlayers;
+		this.releaseYear = releaseYear;
+	}
 }

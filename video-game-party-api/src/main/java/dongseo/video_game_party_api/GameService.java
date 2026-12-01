@@ -2,6 +2,7 @@ package dongseo.video_game_party_api;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -33,6 +34,15 @@ public class GameService {
 		checkRange(request.minPlayers(), request.maxPlayers());
 		return games.save(new Game(null, request.name(), request.genre(),
 				request.minPlayers(), request.maxPlayers(), request.releaseYear()));
+	}
+
+	@Transactional
+	public Game update(Long id, GameRequest request) {
+		checkRange(request.minPlayers(), request.maxPlayers());
+		Game game = find(id);
+		game.update(request.name(), request.genre(), request.minPlayers(),
+				request.maxPlayers(), request.releaseYear());
+		return game;
 	}
 
 	private void checkRange(int minPlayers, int maxPlayers) {

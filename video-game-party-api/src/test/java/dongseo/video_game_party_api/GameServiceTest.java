@@ -93,4 +93,24 @@ class GameServiceTest {
 		assertEquals("maxPlayers must be at least minPlayers", exception.getMessage());
 		verify(games, never()).save(any(Game.class));
 	}
+
+	@Test
+	void updateChangesTheGameWithoutSave() {
+		when(games.findById(3L)).thenReturn(Optional.of(amongUs));
+
+		Game updated = service.update(3L, new GameRequest("Among Us VR", "party", 4, 12, 2022));
+
+		assertSame(amongUs, updated);
+		assertEquals("Among Us VR", amongUs.getName());
+		assertEquals(12, amongUs.getMaxPlayers());
+		verify(games, never()).save(any(Game.class));
+	}
+
+	@Test
+	void updateChecksTheRangeBeforeLookingUpTheGame() {
+		GameRequest broken = new GameRequest("X", "party", 5, 2, 2018);
+
+		assertThrows(IllegalArgumentException.class, () -> service.update(99L, broken));
+		verify(games, never()).findById(any());
+	}
 }
