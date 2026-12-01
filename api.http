@@ -3,3 +3,6 @@ GET http://localhost:8080/api/games
 
 ### 2. One game (expect 200 and Portal 2)
 GET http://localhost:8080/api/games/2
+
+### 3. Missing game (expect 404 and an ErrorBody saying game 99 not found)
+GET http://localhost:8080/api/games/99

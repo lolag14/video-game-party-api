@@ -19,6 +19,7 @@ public class GameService {
 	}
 
 	public Game find(Long id) {
-		return games.findById(id).orElseThrow();
+		return games.findById(id)
+				.orElseThrow(() -> new NotFoundException("game " + id + " not found"));
 	}
 }

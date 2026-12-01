@@ -2,6 +2,7 @@ package dongseo.video_game_party_api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -39,5 +40,15 @@ class GameServiceTest {
 		when(games.findById(3L)).thenReturn(Optional.of(amongUs));
 
 		assertSame(amongUs, service.find(3L));
+	}
+
+	@Test
+	void findRefusesAMissingGame() {
+		when(games.findById(99L)).thenReturn(Optional.empty());
+
+		NotFoundException exception = assertThrows(NotFoundException.class,
+				() -> service.find(99L));
+
+		assertEquals("game 99 not found", exception.getMessage());
 	}
 }
