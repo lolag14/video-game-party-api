@@ -1,0 +1,34 @@
+package dongseo.video_game_party_api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Sort;
+
+class GameServiceTest {
+
+	private GameRepository games;
+	private GameService service;
+	private final Game amongUs = new Game(3L, "Among Us", "party", 4, 10, 2018);
+
+	@BeforeEach
+	void setUp() {
+		games = mock(GameRepository.class);
+		service = new GameService(games);
+	}
+
+	@Test
+	void listReturnsEveryGameSortedById() {
+		when(games.findAll(any(Sort.class))).thenReturn(List.of(amongUs));
+
+		assertEquals(List.of(amongUs), service.list());
+		verify(games).findAll(Sort.by("id"));
+	}
+}
