@@ -75,3 +75,21 @@ GET http://localhost:8080/api/nothing
 
 ### 19. Wrong method (expect 405 in the ErrorBody format)
 DELETE http://localhost:8080/api/games
+
+### 20. Sign up (expect 201; the second time it answers 409)
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "lucas", "password": "lucas1234" }
+
+### 21. Username already taken (expect 409 username mina is taken)
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "mina", "password": "whatever123" }
+
+### 22. Invalid username and short password (expect 400 with two fieldErrors)
+POST http://localhost:8080/api/auth/signup
+Content-Type: application/json
+
+{ "username": "A", "password": "short" }
