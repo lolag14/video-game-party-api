@@ -3,9 +3,12 @@ package dongseo.video_game_party_api;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -13,6 +16,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	@ExceptionHandler(NotFoundException.class)
 	public ResponseEntity<ErrorBody> notFound(
@@ -59,6 +64,19 @@ public class GlobalExceptionHandler {
 			ConflictException e, HttpServletRequest request) {
 		return reply(HttpStatus.CONFLICT,
 				e.getMessage(), request, List.of());
+	}
+
+	@ExceptionHandler(Exception.class)
+	public ResponseEntity<ErrorBody> other(Exception e, HttpServletRequest request) {
+		if (e instanceof ErrorResponse spring) {
+			HttpStatus status = HttpStatus.valueOf(spring.getStatusCode().value());
+			return reply(status, spring.getBody().getDetail(), request, List.of());
+		}
+
+		log.error("Unexpected error on {} {}", request.getMethod(),
+				request.getRequestURI(), e);
+		return reply(HttpStatus.INTERNAL_SERVER_ERROR,
+				"unexpected server error", request, List.of());
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
