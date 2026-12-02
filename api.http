@@ -63,3 +63,9 @@ PUT http://localhost:8080/api/games/5
 Content-Type: application/json
 
 { "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 16. Delete the new game (expect 204)
+DELETE http://localhost:8080/api/games/5
+
+### 17. Delete it again (expect 404)
+DELETE http://localhost:8080/api/games/5
