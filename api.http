@@ -1,4 +1,4 @@
-# Video Game Party API. Run reset.sql first: 4 games and 3 accounts (mina, omar, admin).
+# Video Game Party API. Run reset.sql first: 4 games, 3 accounts (mina, omar, admin) and 6 parties.
 # Accounts: mina / mina1234 (USER), omar / omar1234 (USER), admin / admin1234 (ADMIN).
 # Game writes (POST, PUT, DELETE /api/games) need admin, so they send the admin Basic header.
 @admin = Basic YWRtaW46YWRtaW4xMjM0
@@ -161,3 +161,9 @@ GET http://localhost:8080/api/auth/me
 ### 32. A made-up token (expect 401 token is invalid or expired)
 GET http://localhost:8080/api/auth/me
 Authorization: Bearer not-a-real-token
+
+### 33. Parties of Rocket League, public (expect 200 and 2 parties, earliest first)
+GET http://localhost:8080/api/games/4/parties
+
+### 34. Parties of a missing game (expect 404)
+GET http://localhost:8080/api/games/99/parties
