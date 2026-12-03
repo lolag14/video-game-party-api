@@ -1,3 +1,10 @@
+# Video Game Party API. Run reset.sql first: 4 games and 3 accounts (mina, omar, admin).
+# Accounts: mina / mina1234 (USER), omar / omar1234 (USER), admin / admin1234 (ADMIN).
+# Game writes (POST, PUT, DELETE /api/games) need admin, so they send the admin Basic header.
+@admin = Basic YWRtaW46YWRtaW4xMjM0
+@mina = Basic bWluYTptaW5hMTIzNA==
+@omar = Basic b21hcjpvbWFyMTIzNA==
+
 ### 1. List all games (expect 200 and 4 games, ordered by id)
 GET http://localhost:8080/api/games
 
@@ -24,51 +31,60 @@ GET http://localhost:8080/api/games?players=abc
 
 ### 9. Create a game (expect 201 and a Location header /api/games/5)
 POST http://localhost:8080/api/games
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Mario Kart 8", "genre": "racing", "minPlayers": 1, "maxPlayers": 4, "releaseYear": 2014 }
 
 ### 10. maxPlayers below minPlayers (expect 400 maxPlayers must be at least minPlayers)
 POST http://localhost:8080/api/games
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
 
 ### 11. Blank name and minPlayers 0 (expect 400 with two fieldErrors)
 POST http://localhost:8080/api/games
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "", "genre": "co-op", "minPlayers": 0, "maxPlayers": 2, "releaseYear": 2020 }
 
 ### 12. Body is not JSON (expect 400 request body is not valid JSON)
 POST http://localhost:8080/api/games
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Oops",
 
 ### 13. Replace a game (expect 200 and the new name)
 PUT http://localhost:8080/api/games/5
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Mario Kart 8 Deluxe", "genre": "racing", "minPlayers": 1, "maxPlayers": 4, "releaseYear": 2017 }
 
 ### 14. Replace a missing game (expect 404)
 PUT http://localhost:8080/api/games/99
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Ghost", "genre": "co-op", "minPlayers": 1, "maxPlayers": 2, "releaseYear": 2020 }
 
 ### 15. Replace with maxPlayers below minPlayers (expect 400)
 PUT http://localhost:8080/api/games/5
+Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2, "releaseYear": 2020 }
 
 ### 16. Delete the new game (expect 204)
 DELETE http://localhost:8080/api/games/5
+Authorization: {{admin}}
 
 ### 17. Delete it again (expect 404)
 DELETE http://localhost:8080/api/games/5
+Authorization: {{admin}}
 
 ### 18. Unknown URL (expect 404 in the ErrorBody format)
 GET http://localhost:8080/api/nothing
@@ -112,3 +128,20 @@ POST http://localhost:8080/api/auth/login
 Content-Type: application/json
 
 { "username": "mina" }
+
+### 26. Create a game without a login (expect 401 login required)
+POST http://localhost:8080/api/games
+Content-Type: application/json
+
+{ "name": "Sneaky", "genre": "co-op", "minPlayers": 1, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 27. Create a game as a plain user (expect 403 admin role required)
+POST http://localhost:8080/api/games
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Sneaky", "genre": "co-op", "minPlayers": 1, "maxPlayers": 2, "releaseYear": 2020 }
+
+### 28. Delete a game as a plain user (expect 403)
+DELETE http://localhost:8080/api/games/1
+Authorization: {{mina}}
