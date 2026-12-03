@@ -4,6 +4,7 @@
 @admin = Basic YWRtaW46YWRtaW4xMjM0
 @mina = Basic bWluYTptaW5hMTIzNA==
 @omar = Basic b21hcjpvbWFyMTIzNA==
+@token = {{login.response.body.accessToken}}
 
 ### 1. List all games (expect 200 and 4 games, ordered by id)
 GET http://localhost:8080/api/games
@@ -145,3 +146,18 @@ Content-Type: application/json
 ### 28. Delete a game as a plain user (expect 403)
 DELETE http://localhost:8080/api/games/1
 Authorization: {{mina}}
+
+### 29. Who am I, with the JWT (send "Log in as mina" first; expect 200 and ROLE_USER)
+GET http://localhost:8080/api/auth/me
+Authorization: Bearer {{token}}
+
+### 30. Who am I, with HTTP Basic as admin (expect 200 and ROLE_ADMIN)
+GET http://localhost:8080/api/auth/me
+Authorization: {{admin}}
+
+### 31. Who am I without a login (expect 401 login required)
+GET http://localhost:8080/api/auth/me
+
+### 32. A made-up token (expect 401 token is invalid or expired)
+GET http://localhost:8080/api/auth/me
+Authorization: Bearer not-a-real-token
