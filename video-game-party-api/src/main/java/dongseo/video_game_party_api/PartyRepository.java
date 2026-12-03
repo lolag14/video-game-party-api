@@ -15,5 +15,5 @@ public interface PartyRepository extends JpaRepository<Party, Long> {
 			where p.game.id = :gameId
 			order by p.startTime
 			""")
-	List<Party> findByGameId(@Param("gameId") Long gameId);
+	List<Party> findByGame(@Param("gameId") Long gameId);
 }
