@@ -8,6 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -77,6 +80,18 @@ public class GlobalExceptionHandler {
 				request.getRequestURI(), e);
 		return reply(HttpStatus.INTERNAL_SERVER_ERROR,
 				"unexpected server error", request, List.of());
+	}
+
+	@ExceptionHandler(AuthenticationException.class)
+	public ResponseEntity<ErrorBody> unauthorized(
+			AuthenticationException e, HttpServletRequest request) {
+		String message = "login required";
+		if (e instanceof BadCredentialsException) {
+			message = "wrong username or password";
+		} else if (e instanceof InvalidBearerTokenException) {
+			message = "token is invalid or expired";
+		}
+		return reply(HttpStatus.UNAUTHORIZED, message, request, List.of());
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,

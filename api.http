@@ -93,3 +93,22 @@ POST http://localhost:8080/api/auth/signup
 Content-Type: application/json
 
 { "username": "A", "password": "short" }
+
+### 23. Log in as mina (expect 200 and an accessToken)
+# @name login
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "mina", "password": "mina1234" }
+
+### 24. Wrong password (expect 401 wrong username or password)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "mina", "password": "nope" }
+
+### 25. Missing password (expect 400)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{ "username": "mina" }

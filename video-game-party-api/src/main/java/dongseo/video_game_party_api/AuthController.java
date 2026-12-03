@@ -24,4 +24,9 @@ public class AuthController {
 		return AccountResponse.from(
 				authService.signup(request.username(), request.password()));
 	}
+
+	@PostMapping("/login")
+	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+		return authService.login(request.username(), request.password());
+	}
 }
