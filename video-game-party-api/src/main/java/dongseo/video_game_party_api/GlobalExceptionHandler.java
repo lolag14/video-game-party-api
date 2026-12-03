@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
@@ -92,6 +93,13 @@ public class GlobalExceptionHandler {
 			message = "token is invalid or expired";
 		}
 		return reply(HttpStatus.UNAUTHORIZED, message, request, List.of());
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ErrorBody> accessDenied(
+			AccessDeniedException e, HttpServletRequest request) {
+		return reply(HttpStatus.FORBIDDEN,
+				"admin role required", request, List.of());
 	}
 
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
