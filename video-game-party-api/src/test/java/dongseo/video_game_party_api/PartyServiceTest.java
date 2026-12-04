@@ -104,4 +104,22 @@ class PartyServiceTest {
 
 		assertEquals(now.plusDays(30), saved.getStartTime());
 	}
+
+	@Test
+	void createRefusesASizeAboveTheRange() {
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.create(4L, "mina", "Ranked", soon, 6));
+
+		assertEquals("partySize 6 must be between 2 and 4 for game 4", exception.getMessage());
+		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void createRefusesASizeBelowTheRange() {
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.create(4L, "mina", "Ranked", soon, 1));
+
+		assertEquals("partySize 1 must be between 2 and 4 for game 4", exception.getMessage());
+		verify(parties, never()).save(any());
+	}
 }

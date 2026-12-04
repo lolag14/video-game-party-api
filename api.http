@@ -210,3 +210,10 @@ Authorization: {{mina}}
 Content-Type: application/json
 
 { "name": "Too late", "startTime": "2026-01-01T19:00:00", "partySize": 3 }
+
+### 41. Rule B: party of 6 on Rocket League, 2-4 players (expect 400 partySize 6 must be between 2 and 4 for game 4)
+POST http://localhost:8080/api/games/4/parties
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Too many", "startTime": "{{start}}", "partySize": 6 }
