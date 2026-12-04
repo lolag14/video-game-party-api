@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -121,5 +122,28 @@ class PartyServiceTest {
 
 		assertEquals("partySize 1 must be between 2 and 4 for game 4", exception.getMessage());
 		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void createRefusesTheSameSlot() {
+		when(parties.existsByOwnerUsernameAndGameIdAndStartTime("mina", 4L, soon))
+				.thenReturn(true);
+
+		ConflictException exception = assertThrows(ConflictException.class,
+				() -> service.create(4L, "mina", "Ranked", soon, 3));
+
+		assertEquals("you already have a party for game 4 at that time", exception.getMessage());
+		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void ruleBIsCheckedBeforeRuleA() {
+		when(parties.existsByOwnerUsernameAndGameIdAndStartTime(eq("mina"), eq(4L), any()))
+				.thenReturn(true);
+
+		assertThrows(IllegalArgumentException.class,
+				() -> service.create(4L, "mina", "Ranked", soon, 6));
+
+		verify(parties, never()).existsByOwnerUsernameAndGameIdAndStartTime(any(), any(), any());
 	}
 }

@@ -36,6 +36,9 @@ public class PartyService {
 		Game game = games.findById(gameId)
 				.orElseThrow(() -> new NotFoundException("game " + gameId + " not found"));
 		checkRuleB(game, startTime, partySize);
+		if (parties.existsByOwnerUsernameAndGameIdAndStartTime(username, gameId, startTime)) {
+			throw slotTaken(gameId);
+		}
 		AppUser owner = users.findByUsername(username)
 				.orElseThrow(() -> new NotFoundException("user " + username + " not found"));
 		return parties.save(new Party(game, owner, LocalDateTime.now(clock),
@@ -52,5 +55,10 @@ public class PartyService {
 					+ game.getMinPlayers() + " and " + game.getMaxPlayers()
 					+ " for game " + game.getId());
 		}
+	}
+
+	private ConflictException slotTaken(Long gameId) {
+		return new ConflictException(
+				"you already have a party for game " + gameId + " at that time");
 	}
 }
