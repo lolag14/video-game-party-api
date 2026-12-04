@@ -77,4 +77,31 @@ class PartyServiceTest {
 		assertSame(rocketLeague, saved.getGame());
 		assertEquals(now, saved.getCreatedAt());
 	}
+
+	@Test
+	void createRefusesAStartInThePast() {
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.create(4L, "mina", "Ranked", now.minusDays(1), 3));
+
+		assertEquals("startTime must be within the next 30 days", exception.getMessage());
+		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void createRefusesAStartMoreThan30DaysAway() {
+		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> service.create(4L, "mina", "Ranked", now.plusDays(31), 3));
+
+		assertEquals("startTime must be within the next 30 days", exception.getMessage());
+		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void createAcceptsExactly30DaysAway() {
+		when(parties.save(any())).thenAnswer(call -> call.getArgument(0));
+
+		Party saved = service.create(4L, "mina", "Ranked", now.plusDays(30), 3);
+
+		assertEquals(now.plusDays(30), saved.getStartTime());
+	}
 }

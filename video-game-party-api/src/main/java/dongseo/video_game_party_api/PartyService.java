@@ -35,9 +35,17 @@ public class PartyService {
 			LocalDateTime startTime, int partySize) {
 		Game game = games.findById(gameId)
 				.orElseThrow(() -> new NotFoundException("game " + gameId + " not found"));
+		checkRuleB(startTime);
 		AppUser owner = users.findByUsername(username)
 				.orElseThrow(() -> new NotFoundException("user " + username + " not found"));
 		return parties.save(new Party(game, owner, LocalDateTime.now(clock),
 				name, startTime, partySize));
+	}
+
+	private void checkRuleB(LocalDateTime startTime) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		if (startTime.isBefore(now) || startTime.isAfter(now.plusDays(30))) {
+			throw new IllegalArgumentException("startTime must be within the next 30 days");
+		}
 	}
 }

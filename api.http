@@ -196,3 +196,17 @@ Authorization: {{omar}}
 Content-Type: application/json
 
 { "name": "Nowhere", "startTime": "{{start}}", "partySize": 2 }
+
+### 39. Rule B: start more than 30 days away (expect 400 startTime must be within the next 30 days)
+POST http://localhost:8080/api/games/4/parties
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Too far", "startTime": "2027-03-01T19:00:00", "partySize": 3 }
+
+### 40. Rule B: start in the past (expect 400, same message)
+POST http://localhost:8080/api/games/4/parties
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Too late", "startTime": "2026-01-01T19:00:00", "partySize": 3 }
