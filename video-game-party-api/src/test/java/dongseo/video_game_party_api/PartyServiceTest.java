@@ -1,6 +1,7 @@
 package dongseo.video_game_party_api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -8,8 +9,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,7 +23,11 @@ class PartyServiceTest {
 
 	private GameRepository games;
 	private PartyRepository parties;
+	private AppUserRepository users;
 	private PartyService service;
+	private final Clock clock = Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC);
+	private final LocalDateTime now = LocalDateTime.now(clock);
+	private final LocalDateTime soon = now.plusDays(3).withHour(20);
 	private final Game rocketLeague = new Game(4L, "Rocket League", "sports", 2, 4, 2015);
 	private final AppUser mina = new AppUser("mina", "hash", "USER");
 
@@ -26,7 +35,10 @@ class PartyServiceTest {
 	void setUp() {
 		games = mock(GameRepository.class);
 		parties = mock(PartyRepository.class);
-		service = new PartyService(games, parties);
+		users = mock(AppUserRepository.class);
+		service = new PartyService(games, parties, users, clock);
+		when(games.findById(4L)).thenReturn(Optional.of(rocketLeague));
+		when(users.findByUsername("mina")).thenReturn(Optional.of(mina));
 	}
 
 	@Test
@@ -45,5 +57,24 @@ class PartyServiceTest {
 
 		assertThrows(NotFoundException.class, () -> service.findByGame(99L));
 		verify(parties, never()).findByGame(any());
+	}
+
+	@Test
+	void createRefusesAMissingGame() {
+		when(games.findById(99L)).thenReturn(Optional.empty());
+
+		assertThrows(NotFoundException.class,
+				() -> service.create(99L, "mina", "Ranked", soon, 3));
+	}
+
+	@Test
+	void createSavesWithTheLoggedInOwner() {
+		when(parties.save(any())).thenAnswer(call -> call.getArgument(0));
+
+		Party saved = service.create(4L, "mina", "Ranked", soon, 3);
+
+		assertSame(mina, saved.getOwner());
+		assertSame(rocketLeague, saved.getGame());
+		assertEquals(now, saved.getCreatedAt());
 	}
 }
