@@ -40,4 +40,11 @@ public class PartyController {
 				.created(URI.create("/api/parties/" + party.getId()))
 				.body(PartyResponse.from(party));
 	}
+
+	@GetMapping("/parties/mine")
+	public List<PartyResponse> mine(Authentication authentication) {
+		return partyService.findMine(authentication.getName()).stream()
+				.map(PartyResponse::from)
+				.toList();
+	}
 }

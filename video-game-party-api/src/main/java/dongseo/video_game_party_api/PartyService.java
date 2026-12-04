@@ -30,6 +30,10 @@ public class PartyService {
 		return parties.findByGame(gameId);
 	}
 
+	public List<Party> findMine(String username) {
+		return parties.findMine(username);
+	}
+
 	@Transactional
 	public Party create(Long gameId, String username, String name,
 			LocalDateTime startTime, int partySize) {

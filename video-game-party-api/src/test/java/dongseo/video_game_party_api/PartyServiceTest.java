@@ -61,6 +61,14 @@ class PartyServiceTest {
 	}
 
 	@Test
+	void findMineReturnsTheUserParties() {
+		Party ranked = new Party(rocketLeague, mina, now, "Ranked grind", soon, 3);
+		when(parties.findMine("mina")).thenReturn(List.of(ranked));
+
+		assertEquals(List.of(ranked), service.findMine("mina"));
+	}
+
+	@Test
 	void createRefusesAMissingGame() {
 		when(games.findById(99L)).thenReturn(Optional.empty());
 

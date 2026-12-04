@@ -226,3 +226,10 @@ Authorization: {{mina}}
 Content-Type: application/json
 
 { "name": "Second try", "startTime": "{{rlStart}}", "partySize": 3 }
+
+### 43. My parties as mina (expect 200 and 3 parties, earliest first)
+GET http://localhost:8080/api/parties/mine
+Authorization: {{mina}}
+
+### 44. My parties without a login (expect 401)
+GET http://localhost:8080/api/parties/mine
