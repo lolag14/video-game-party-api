@@ -83,4 +83,11 @@ public class PartyService {
 			throw new ForbiddenException("party " + party.getId() + " belongs to another user");
 		}
 	}
+
+	@Transactional
+	public void delete(Long id, String username, boolean admin) {
+		Party party = find(id);
+		requireOwnerOrAdmin(party, username, admin);
+		parties.delete(party);
+	}
 }

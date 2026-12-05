@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -170,5 +171,25 @@ class PartyServiceTest {
 		when(parties.findById(99L)).thenReturn(Optional.empty());
 
 		assertThrows(NotFoundException.class, () -> service.get(99L, "mina", false));
+	}
+
+	@Test
+	void deleteRefusesAnotherUser() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+
+		assertThrows(ForbiddenException.class, () -> service.delete(1L, "omar", false));
+		verify(parties, never()).delete(any(Party.class));
+	}
+
+	@Test
+	void ownerAndAdminMayDelete() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+
+		service.delete(1L, "mina", false);
+		service.delete(1L, "admin", true);
+
+		verify(parties, times(2)).delete(minasParty);
 	}
 }
