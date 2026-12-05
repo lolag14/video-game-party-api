@@ -74,4 +74,10 @@ public class Party {
 	public boolean isOwnedBy(String username) {
 		return owner.getUsername().equals(username);
 	}
+
+	public void update(String name, LocalDateTime startTime, int partySize) {
+		this.name = name;
+		this.startTime = startTime;
+		this.partySize = partySize;
+	}
 }

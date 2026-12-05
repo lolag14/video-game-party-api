@@ -29,4 +29,7 @@ public interface PartyRepository extends JpaRepository<Party, Long> {
 			order by p.startTime
 			""")
 	List<Party> findMine(@Param("username") String username);
+
+	boolean existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
+			String username, Long gameId, LocalDateTime startTime, Long id);
 }

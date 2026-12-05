@@ -90,4 +90,21 @@ public class PartyService {
 		requireOwnerOrAdmin(party, username, admin);
 		parties.delete(party);
 	}
+
+	@Transactional
+	public Party update(Long id, String username, String name,
+			LocalDateTime startTime, int partySize) {
+		Party party = find(id);
+		if (!party.isOwnedBy(username)) {
+			throw new ForbiddenException("party " + id + " belongs to another user");
+		}
+		Game game = party.getGame();
+		checkRuleB(game, startTime, partySize);
+		if (parties.existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
+				username, game.getId(), startTime, id)) {
+			throw slotTaken(game.getId());
+		}
+		party.update(name, startTime, partySize);
+		return party;
+	}
 }

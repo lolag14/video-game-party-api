@@ -192,4 +192,50 @@ class PartyServiceTest {
 
 		verify(parties, times(2)).delete(minasParty);
 	}
+
+	@Test
+	void updateRefusesAnotherUserEvenAnAdmin() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+
+		assertThrows(ForbiddenException.class,
+				() -> service.update(1L, "omar", "Mine now", soon, 3));
+		assertThrows(ForbiddenException.class,
+				() -> service.update(1L, "admin", "Admin edit", soon, 3));
+	}
+
+	@Test
+	void updateChecksRuleBAgain() {
+		Party old = new Party(rocketLeague, mina, now.minusDays(10),
+				"Old", now.minusDays(2), 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(old));
+
+		assertThrows(IllegalArgumentException.class,
+				() -> service.update(1L, "mina", "Renamed", old.getStartTime(), 3));
+	}
+
+	@Test
+	void updateIgnoresThePartyItself() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+		when(parties.existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
+				"mina", 4L, soon, 1L)).thenReturn(false);
+
+		Party updated = service.update(1L, "mina", "Renamed", soon, 4);
+
+		assertEquals("Renamed", updated.getName());
+		assertEquals(4, updated.getPartySize());
+		verify(parties, never()).save(any());
+	}
+
+	@Test
+	void updateRefusesASlotTakenByAnotherOfMyParties() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+		when(parties.existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
+				"mina", 4L, soon, 1L)).thenReturn(true);
+
+		assertThrows(ConflictException.class,
+				() -> service.update(1L, "mina", "Renamed", soon, 3));
+	}
 }
