@@ -47,4 +47,15 @@ public class PartyController {
 				.map(PartyResponse::from)
 				.toList();
 	}
+
+	@GetMapping("/parties/{id}")
+	public PartyResponse findOne(@PathVariable Long id, Authentication authentication) {
+		return PartyResponse.from(
+				partyService.get(id, authentication.getName(), hasAdminRole(authentication)));
+	}
+
+	private static boolean hasAdminRole(Authentication authentication) {
+		return authentication.getAuthorities().stream()
+				.anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+	}
 }

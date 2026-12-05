@@ -233,3 +233,19 @@ Authorization: {{mina}}
 
 ### 44. My parties without a login (expect 401)
 GET http://localhost:8080/api/parties/mine
+
+### 45. One party as its owner (expect 200)
+GET http://localhost:8080/api/parties/1
+Authorization: {{mina}}
+
+### 46. Somebody else's party (expect 403 party 1 belongs to another user)
+GET http://localhost:8080/api/parties/1
+Authorization: {{omar}}
+
+### 47. An admin may read any party (expect 200)
+GET http://localhost:8080/api/parties/1
+Authorization: {{admin}}
+
+### 48. Missing party (expect 404)
+GET http://localhost:8080/api/parties/99
+Authorization: {{mina}}
