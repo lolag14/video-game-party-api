@@ -1,5 +1,8 @@
 package dongseo.video_game_party_api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.List;
 
+@Tag(name = "Parties", description = "Parties planned for a game")
 @RestController
 @RequestMapping("/api")
 public class PartyController {
@@ -27,6 +31,9 @@ public class PartyController {
 		this.partyService = partyService;
 	}
 
+	@Operation(summary = "Lists the parties of a game, earliest first")
+	@ApiResponse(responseCode = "200", description = "Parties listed")
+	@ApiResponse(responseCode = "404", description = "Game not found")
 	@GetMapping("/games/{gameId}/parties")
 	public List<PartyResponse> listForGame(@PathVariable Long gameId) {
 		return partyService.findByGame(gameId).stream()
@@ -34,6 +41,13 @@ public class PartyController {
 				.toList();
 	}
 
+	@Operation(summary = "Creates a party for a game; the owner is the logged-in user")
+	@ApiResponse(responseCode = "201", description = "Party created, location header points to it")
+	@ApiResponse(responseCode = "400",
+			description = "Invalid fields, start not within 30 days, or size outside the game's range")
+	@ApiResponse(responseCode = "401", description = "Login required")
+	@ApiResponse(responseCode = "404", description = "Game not found")
+	@ApiResponse(responseCode = "409", description = "You already have a party for this game at that time")
 	@PostMapping("/games/{gameId}/parties")
 	public ResponseEntity<PartyResponse> create(@PathVariable Long gameId,
 			@Valid @RequestBody PartyRequest request,
@@ -45,6 +59,9 @@ public class PartyController {
 				.body(PartyResponse.from(party));
 	}
 
+	@Operation(summary = "Lists the logged-in user's parties")
+	@ApiResponse(responseCode = "200", description = "Parties listed")
+	@ApiResponse(responseCode = "401", description = "Login required")
 	@GetMapping("/parties/mine")
 	public List<PartyResponse> mine(Authentication authentication) {
 		return partyService.findMine(authentication.getName()).stream()
@@ -52,6 +69,10 @@ public class PartyController {
 				.toList();
 	}
 
+	@Operation(summary = "Finds a party; only its owner or an admin may read it")
+	@ApiResponse(responseCode = "200", description = "Party found")
+	@ApiResponse(responseCode = "403", description = "Party belongs to another user")
+	@ApiResponse(responseCode = "404", description = "Party not found")
 	@GetMapping("/parties/{id}")
 	public PartyResponse findOne(@PathVariable Long id, Authentication authentication) {
 		return PartyResponse.from(
@@ -63,12 +84,22 @@ public class PartyController {
 				.anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
 	}
 
+	@Operation(summary = "Cancels a party; its owner or an admin may do it")
+	@ApiResponse(responseCode = "204", description = "Party cancelled")
+	@ApiResponse(responseCode = "403", description = "Party belongs to another user")
+	@ApiResponse(responseCode = "404", description = "Party not found")
 	@DeleteMapping("/parties/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void remove(@PathVariable Long id, Authentication authentication) {
 		partyService.delete(id, authentication.getName(), hasAdminRole(authentication));
 	}
 
+	@Operation(summary = "Edits a party; only its owner may do it")
+	@ApiResponse(responseCode = "200", description = "Party updated")
+	@ApiResponse(responseCode = "400", description = "Invalid fields, rule B")
+	@ApiResponse(responseCode = "403", description = "Party belongs to another user")
+	@ApiResponse(responseCode = "404", description = "Party not found")
+	@ApiResponse(responseCode = "409", description = "Rule A: another party of yours at that time")
 	@PutMapping("/parties/{id}")
 	public PartyResponse update(@PathVariable Long id,
 			@Valid @RequestBody PartyRequest request,
