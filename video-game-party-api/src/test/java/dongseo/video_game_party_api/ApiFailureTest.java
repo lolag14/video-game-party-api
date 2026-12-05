@@ -176,4 +176,39 @@ class ApiFailureTest {
 				.andExpect(jsonPath("$.message")
 						.value("game 3 has a party outside the new range"));
 	}
+
+	@Test
+	void maxPlayersBelowMinPlayersIs400() throws Exception {
+		mvc.perform(post("/api/games")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2,
+						  "releaseYear": 2020 }
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("maxPlayers must be at least minPlayers"));
+	}
+
+	@Test
+	void playersFilterKeepsGamesThatFit() throws Exception {
+		mvc.perform(get("/api/games").param("players", "4"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(3));
+	}
+
+	@Test
+	void playersFilterRejectsZeroAndText() throws Exception {
+		mvc.perform(get("/api/games").param("players", "0"))
+				.andExpect(status().isBadRequest());
+		mvc.perform(get("/api/games").param("players", "abc"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void missingGameIs404() throws Exception {
+		mvc.perform(get("/api/games/99"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("game 99 not found"));
+	}
 }
