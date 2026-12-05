@@ -249,3 +249,15 @@ Authorization: {{admin}}
 ### 48. Missing party (expect 404)
 GET http://localhost:8080/api/parties/99
 Authorization: {{mina}}
+
+### 49. Cancel somebody else's party (expect 403)
+DELETE http://localhost:8080/api/parties/1
+Authorization: {{omar}}
+
+### 50. Cancel my own party (expect 204)
+DELETE http://localhost:8080/api/parties/4
+Authorization: {{omar}}
+
+### 51. An admin may cancel any party (expect 204)
+DELETE http://localhost:8080/api/parties/5
+Authorization: {{admin}}
