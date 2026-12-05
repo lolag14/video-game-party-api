@@ -11,9 +11,11 @@ import java.util.List;
 public class GameService {
 
 	private final GameRepository games;
+	private final PartyRepository parties;
 
-	public GameService(GameRepository games) {
+	public GameService(GameRepository games, PartyRepository parties) {
 		this.games = games;
+		this.parties = parties;
 	}
 
 	public List<Game> list(Integer players) {
@@ -41,6 +43,9 @@ public class GameService {
 	public Game update(Long id, GameRequest request) {
 		checkRange(request.minPlayers(), request.maxPlayers());
 		Game game = find(id);
+		if (parties.countOutsideRange(id, request.minPlayers(), request.maxPlayers()) > 0) {
+			throw new ConflictException("game " + id + " has a party outside the new range");
+		}
 		game.update(request.name(), request.genre(), request.minPlayers(),
 				request.maxPlayers(), request.releaseYear());
 		return game;

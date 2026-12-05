@@ -32,4 +32,13 @@ public interface PartyRepository extends JpaRepository<Party, Long> {
 
 	boolean existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
 			String username, Long gameId, LocalDateTime startTime, Long id);
+
+	@Query("""
+			select count(p) from Party p
+			where p.game.id = :gameId
+			and (p.partySize < :min or p.partySize > :max)
+			""")
+	long countOutsideRange(@Param("gameId") Long gameId,
+			@Param("min") int min,
+			@Param("max") int max);
 }

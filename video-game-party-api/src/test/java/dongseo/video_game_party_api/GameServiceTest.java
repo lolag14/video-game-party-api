@@ -22,13 +22,15 @@ import org.springframework.data.domain.Sort;
 class GameServiceTest {
 
 	private GameRepository games;
+	private PartyRepository parties;
 	private GameService service;
 	private final Game amongUs = new Game(3L, "Among Us", "party", 4, 10, 2018);
 
 	@BeforeEach
 	void setUp() {
 		games = mock(GameRepository.class);
-		service = new GameService(games);
+		parties = mock(PartyRepository.class);
+		service = new GameService(games, parties);
 	}
 
 	@Test
@@ -106,6 +108,18 @@ class GameServiceTest {
 		assertEquals("Among Us VR", amongUs.getName());
 		assertEquals(12, amongUs.getMaxPlayers());
 		verify(games, never()).save(any(Game.class));
+	}
+
+	@Test
+	void updateRefusesWhenAPartyWouldFallOutside() {
+		when(games.findById(3L)).thenReturn(Optional.of(amongUs));
+		when(parties.countOutsideRange(3L, 4, 5)).thenReturn(2L);
+
+		ConflictException exception = assertThrows(ConflictException.class,
+				() -> service.update(3L, new GameRequest("Among Us", "party", 4, 5, 2018)));
+
+		assertEquals("game 3 has a party outside the new range", exception.getMessage());
+		assertEquals(10, amongUs.getMaxPlayers());
 	}
 
 	@Test
