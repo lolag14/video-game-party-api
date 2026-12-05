@@ -289,3 +289,21 @@ Authorization: {{admin}}
 Content-Type: application/json
 
 { "name": "Admin edit", "startTime": "{{start}}", "partySize": 3 }
+
+### 56. Delete a game that still has parties (expect 409 game 4 has parties)
+DELETE http://localhost:8080/api/games/4
+Authorization: {{admin}}
+
+### 57. Lower maxPlayers below an existing party (expect 409 game 3 has a party outside the new range)
+PUT http://localhost:8080/api/games/3
+Authorization: {{admin}}
+Content-Type: application/json
+
+{ "name": "Among Us", "genre": "party", "minPlayers": 4, "maxPlayers": 5, "releaseYear": 2018 }
+
+### 58. Raise maxPlayers to include existing parties (expect 200)
+PUT http://localhost:8080/api/games/3
+Authorization: {{admin}}
+Content-Type: application/json
+
+{ "name": "Among Us", "genre": "party", "minPlayers": 4, "maxPlayers": 12, "releaseYear": 2018 }
