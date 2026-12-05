@@ -154,4 +154,21 @@ class PartyServiceTest {
 
 		verify(parties, never()).existsByOwnerUsernameAndGameIdAndStartTime(any(), any(), any());
 	}
+
+	@Test
+	void getRefusesAnotherUserButAllowsTheOwnerAndAnAdmin() {
+		Party minasParty = new Party(rocketLeague, mina, now, "Ranked", soon, 3);
+		when(parties.findById(1L)).thenReturn(Optional.of(minasParty));
+
+		assertThrows(ForbiddenException.class, () -> service.get(1L, "omar", false));
+		assertSame(minasParty, service.get(1L, "mina", false));
+		assertSame(minasParty, service.get(1L, "admin", true));
+	}
+
+	@Test
+	void getRefusesAMissingParty() {
+		when(parties.findById(99L)).thenReturn(Optional.empty());
+
+		assertThrows(NotFoundException.class, () -> service.get(99L, "mina", false));
+	}
 }

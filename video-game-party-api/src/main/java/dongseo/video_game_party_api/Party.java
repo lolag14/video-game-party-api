@@ -70,4 +70,8 @@ public class Party {
 	public int getPartySize() {
 		return partySize;
 	}
+
+	public boolean isOwnedBy(String username) {
+		return owner.getUsername().equals(username);
+	}
 }

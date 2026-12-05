@@ -102,6 +102,13 @@ public class GlobalExceptionHandler {
 				"admin role required", request, List.of());
 	}
 
+	@ExceptionHandler(ForbiddenException.class)
+	public ResponseEntity<ErrorBody> forbidden(
+			ForbiddenException e, HttpServletRequest request) {
+		return reply(HttpStatus.FORBIDDEN,
+				e.getMessage(), request, List.of());
+	}
+
 	private ResponseEntity<ErrorBody> reply(HttpStatus status, String message,
 			HttpServletRequest request,
 			List<ErrorBody.FieldMessage> fieldErrors) {

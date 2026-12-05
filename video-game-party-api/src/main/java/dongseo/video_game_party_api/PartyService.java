@@ -34,6 +34,13 @@ public class PartyService {
 		return parties.findMine(username);
 	}
 
+	@Transactional(readOnly = true)
+	public Party get(Long id, String username, boolean admin) {
+		Party party = find(id);
+		requireOwnerOrAdmin(party, username, admin);
+		return party;
+	}
+
 	@Transactional
 	public Party create(Long gameId, String username, String name,
 			LocalDateTime startTime, int partySize) {
@@ -64,5 +71,16 @@ public class PartyService {
 	private ConflictException slotTaken(Long gameId) {
 		return new ConflictException(
 				"you already have a party for game " + gameId + " at that time");
+	}
+
+	private Party find(Long id) {
+		return parties.findById(id)
+				.orElseThrow(() -> new NotFoundException("party " + id + " not found"));
+	}
+
+	private void requireOwnerOrAdmin(Party party, String username, boolean admin) {
+		if (!admin && !party.isOwnedBy(username)) {
+			throw new ForbiddenException("party " + party.getId() + " belongs to another user");
+		}
 	}
 }
