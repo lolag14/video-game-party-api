@@ -155,4 +155,25 @@ class ApiFailureTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(2));
 	}
+
+	@Test
+	void deletingAGameWithPartiesIs409() throws Exception {
+		mvc.perform(delete("/api/games/4").header("Authorization", basic("admin")))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.message").value("game 4 has parties"));
+	}
+
+	@Test
+	void shrinkingTheRangeBelowAPartyIs409() throws Exception {
+		mvc.perform(put("/api/games/3")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Among Us", "genre": "party", "minPlayers": 4, "maxPlayers": 5,
+						  "releaseYear": 2018 }
+						"""))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.message")
+						.value("game 3 has a party outside the new range"));
+	}
 }
