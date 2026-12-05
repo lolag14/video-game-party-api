@@ -3,11 +3,13 @@ package dongseo.video_game_party_api;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.Base64;
 
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,16 @@ class ApiFailureTest {
 		String pair = username + ":" + username + "1234";
 		return "Basic " + Base64.getEncoder()
 				.encodeToString(pair.getBytes(StandardCharsets.UTF_8));
+	}
+
+	private static String startIn(int days) {
+		return LocalDateTime.now().plusDays(days).withNano(0).toString();
+	}
+
+	private static String partyJson(String name, String startTime, int partySize) {
+		return """
+				{ "name": "%s", "startTime": "%s", "partySize": %d }
+				""".formatted(name, startTime, partySize);
 	}
 
 	@Test
@@ -105,5 +117,42 @@ class ApiFailureTest {
 						"""))
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.message").value("username mina is taken"));
+	}
+
+	@Test
+	void anotherUsersPartyIs403() throws Exception {
+		mvc.perform(get("/api/parties/1").header("Authorization", basic("omar")))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("party 1 belongs to another user"));
+	}
+
+	@Test
+	void anAdminMayReadAnyParty() throws Exception {
+		mvc.perform(get("/api/parties/1").header("Authorization", basic("admin")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.owner").value("mina"));
+	}
+
+	@Test
+	void anAdminMayNotEditAParty() throws Exception {
+		mvc.perform(put("/api/parties/1")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("Admin edit", startIn(3), 3)))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void missingPartyIs404() throws Exception {
+		mvc.perform(get("/api/parties/99").header("Authorization", basic("omar")))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("party 99 not found"));
+	}
+
+	@Test
+	void partiesOfAGameArePublic() throws Exception {
+		mvc.perform(get("/api/games/4/parties"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2));
 	}
 }
