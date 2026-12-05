@@ -261,3 +261,31 @@ Authorization: {{omar}}
 ### 51. An admin may cancel any party (expect 204)
 DELETE http://localhost:8080/api/parties/5
 Authorization: {{admin}}
+
+### 52. Edit my party (expect 200 and the new name)
+PUT http://localhost:8080/api/parties/1
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Ranked grind, new time", "startTime": "{{start}}", "partySize": 4 }
+
+### 53. Edit another of my parties (expect 200)
+PUT http://localhost:8080/api/parties/2
+Authorization: {{mina}}
+Content-Type: application/json
+
+{ "name": "Kitchen chaos", "startTime": "{{start}}", "partySize": 4 }
+
+### 54. Edit somebody else's party (expect 403)
+PUT http://localhost:8080/api/parties/1
+Authorization: {{omar}}
+Content-Type: application/json
+
+{ "name": "Mine now", "startTime": "{{start}}", "partySize": 3 }
+
+### 55. Even an admin may not edit it (expect 403, owner only)
+PUT http://localhost:8080/api/parties/1
+Authorization: {{admin}}
+Content-Type: application/json
+
+{ "name": "Admin edit", "startTime": "{{start}}", "partySize": 3 }
