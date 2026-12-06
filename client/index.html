@@ -21,6 +21,12 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <button onclick="login()">Log in</button>
 <button onclick="logout()">Log out</button>
 </section>
+<section>
+<h3>Games</h3>
+<input id="players" placeholder="players" size="8">
+<button onclick="loadGames()">Show games</button>
+<ul id="games"></ul>
+</section>
 <h3>Last response</h3>
 <pre id="log"></pre>
 <script>
@@ -55,6 +61,21 @@ function logout() {
 token = null;
 localStorage.removeItem('token');
 $('who').textContent = '(not logged in)';
+}
+function item(list, text, extra) {
+const li = document.createElement('li');
+li.textContent = text + ' '; // textContent, so a party name can never inject HTML
+if (extra) li.appendChild(extra);
+list.appendChild(li);
+}
+async function loadGames() {
+const p = $('players').value.trim();
+const r = await call('GET', '/games' + (p ? '?players=' + encodeURIComponent(p) : ''));
+$('games').replaceChildren();
+if (r.status === 200) {
+r.data.forEach(g => item($('games'),
+'#' + g.id + ' ' + g.name + ' (' + g.genre + ', ' + g.minPlayers + '-' + g.maxPlayers + ' players)'));
+}
 }
 </script>
 </body>
