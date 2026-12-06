@@ -33,6 +33,19 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <button onclick="loadParties()">Show parties</button>
 <ul id="parties"></ul>
 </section>
+<section>
+<h3>Create a party</h3>
+<input id="pGame" placeholder="game id" size="8">
+<input id="pName" placeholder="party name">
+<input id="pStart" type="datetime-local">
+<input id="pSize" placeholder="size" size="4">
+<button onclick="createParty()">Create</button>
+</section>
+<section>
+<h3>My parties</h3>
+<button onclick="loadMine()">Show my parties</button>
+<ul id="mine"></ul>
+</section>
 <h3>Last response</h3>
 <pre id="log"></pre>
 <script>
@@ -90,6 +103,31 @@ if (r.status === 200) {
 r.data.forEach(p => item($('parties'),
 '#' + p.id + ' ' + p.name + ' by ' + p.owner + ', ' + p.startTime + ', ' + p.partySize + ' players'));
 }
+}
+async function createParty() {
+await call('POST', '/games/' + $('pGame').value + '/parties', {
+name: $('pName').value,
+startTime: $('pStart').value ? $('pStart').value + ':00' : null,
+partySize: Number($('pSize').value)
+});
+loadMine();
+}
+async function loadMine() {
+const r = await call('GET', '/parties/mine');
+$('mine').replaceChildren();
+if (r.status === 200) {
+r.data.forEach(p => {
+const cancel = document.createElement('button');
+cancel.textContent = 'Cancel';
+cancel.onclick = () => cancelParty(p.id);
+item($('mine'), '#' + p.id + ' ' + p.name + ' (game ' + p.gameId + ') ' + p.startTime + ', ' + p.partySize,
+cancel);
+});
+}
+}
+async function cancelParty(id) {
+await call('DELETE', '/parties/' + id);
+loadMine();
 }
 </script>
 </body>
