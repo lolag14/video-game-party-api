@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video Game Party</title>
+<style>
+body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+section { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+input, button { margin: 2px; padding: 4px; }
+li { margin: 4px 0; }
+pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<h1>Video Game Party</h1>
+<section>
+<h3>Account <small id="who">(not logged in)</small></h3>
+<input id="user" placeholder="username">
+<input id="pass" type="password" placeholder="password">
+<button onclick="signup()">Sign up</button>
+<button onclick="login()">Log in</button>
+<button onclick="logout()">Log out</button>
+</section>
+<h3>Last response</h3>
+<pre id="log"></pre>
+<script>
+const API = 'http://localhost:8080/api';
+let token = localStorage.getItem('token');
+const $ = id => document.getElementById(id);
+async function call(method, path, body) {
+const headers = {};
+if (body) headers['Content-Type'] = 'application/json';
+if (token) headers['Authorization'] = 'Bearer ' + token;
+const res = await fetch(API + path, {
+method, headers, body: body ? JSON.stringify(body) : undefined
+});
+const text = await res.text();
+let data = null;
+try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+$('log').textContent = method + ' ' + path + ' -> ' + res.status + '\n' + JSON.stringify(data, null, 2);
+return { status: res.status, data };
+}
+async function signup() {
+await call('POST', '/auth/signup', { username: $('user').value, password: $('pass').value });
+}
+async function login() {
+const r = await call('POST', '/auth/login', { username: $('user').value, password: $('pass').value });
+if (r.status === 200) {
+token = r.data.accessToken;
+localStorage.setItem('token', token);
+$('who').textContent = '(logged in as ' + $('user').value + ')';
+}
+}
+function logout() {
+token = null;
+localStorage.removeItem('token');
+$('who').textContent = '(not logged in)';
+}
+</script>
+</body>
+</html>
