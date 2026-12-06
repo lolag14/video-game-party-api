@@ -27,6 +27,12 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <button onclick="loadGames()">Show games</button>
 <ul id="games"></ul>
 </section>
+<section>
+<h3>Parties for a game</h3>
+<input id="viewGame" placeholder="game id" size="8">
+<button onclick="loadParties()">Show parties</button>
+<ul id="parties"></ul>
+</section>
 <h3>Last response</h3>
 <pre id="log"></pre>
 <script>
@@ -75,6 +81,14 @@ $('games').replaceChildren();
 if (r.status === 200) {
 r.data.forEach(g => item($('games'),
 '#' + g.id + ' ' + g.name + ' (' + g.genre + ', ' + g.minPlayers + '-' + g.maxPlayers + ' players)'));
+}
+}
+async function loadParties() {
+const r = await call('GET', '/games/' + $('viewGame').value + '/parties');
+$('parties').replaceChildren();
+if (r.status === 200) {
+r.data.forEach(p => item($('parties'),
+'#' + p.id + ' ' + p.name + ' by ' + p.owner + ', ' + p.startTime + ', ' + p.partySize + ' players'));
 }
 }
 </script>
