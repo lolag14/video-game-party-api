@@ -151,19 +151,19 @@ Content-Type: application/json
 DELETE http://localhost:8080/api/games/1
 Authorization: {{mina}}
 
-### 29. Who am I, with the JWT (send "Log in as mina" first; expect 200 and ROLE_USER)
-GET http://localhost:8080/api/auth/me
+### 29. Read a party with the JWT (send "Log in as mina" first; expect 200)
+GET http://localhost:8080/api/parties/1
 Authorization: Bearer {{token}}
 
-### 30. Who am I, with HTTP Basic as admin (expect 200 and ROLE_ADMIN)
-GET http://localhost:8080/api/auth/me
+### 30. Read a party with HTTP Basic as admin (expect 200)
+GET http://localhost:8080/api/parties/1
 Authorization: {{admin}}
 
-### 31. Who am I without a login (expect 401 login required)
-GET http://localhost:8080/api/auth/me
+### 31. Read a party without a login (expect 401 login required)
+GET http://localhost:8080/api/parties/1
 
 ### 32. A made-up token (expect 401 token is invalid or expired)
-GET http://localhost:8080/api/auth/me
+GET http://localhost:8080/api/parties/1
 Authorization: Bearer not-a-real-token
 
 ### 33. Parties of Rocket League, public (expect 200 and 2 parties, earliest first)

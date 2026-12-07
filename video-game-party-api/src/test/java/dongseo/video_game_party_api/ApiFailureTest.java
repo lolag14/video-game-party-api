@@ -84,14 +84,14 @@ class ApiFailureTest {
 		String wrong = "Basic " + Base64.getEncoder()
 				.encodeToString("mina:wrongpass".getBytes(StandardCharsets.UTF_8));
 
-		mvc.perform(get("/api/auth/me").header("Authorization", wrong))
+		mvc.perform(get("/api/parties/1").header("Authorization", wrong))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.message").value("wrong username or password"));
 	}
 
 	@Test
 	void madeUpTokenIs401() throws Exception {
-		mvc.perform(get("/api/auth/me").header("Authorization", "Bearer not-a-token"))
+		mvc.perform(get("/api/parties/1").header("Authorization", "Bearer not-a-token"))
 				.andExpect(status().isUnauthorized())
 				.andExpect(jsonPath("$.message").value("token is invalid or expired"));
 	}
