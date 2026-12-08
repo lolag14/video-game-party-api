@@ -127,6 +127,13 @@ class ApiFailureTest {
 	}
 
 	@Test
+	void partyOwnerMayReadTheirParty() throws Exception {
+		mvc.perform(get("/api/parties/1").header("Authorization", basic("mina")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.owner").value("mina"));
+	}
+
+	@Test
 	void partyDetailsRequireLogin() throws Exception {
 		mvc.perform(get("/api/parties/1"))
 				.andExpect(status().isUnauthorized())
@@ -172,6 +179,45 @@ class ApiFailureTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(partyJson("Admin edit", startIn(3), 3)))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void partyOwnerMayUpdateTheirParty() throws Exception {
+		mvc.perform(put("/api/parties/1")
+				.header("Authorization", basic("mina"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("Updated by owner", startIn(3), 3)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("Updated by owner"));
+	}
+
+	@Test
+	void anotherUserMayNotUpdateAParty() throws Exception {
+		mvc.perform(put("/api/parties/1")
+				.header("Authorization", basic("omar"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("Updated by another user", startIn(3), 3)))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("party 1 belongs to another user"));
+	}
+
+	@Test
+	void partyOwnerMayCancelTheirParty() throws Exception {
+		mvc.perform(delete("/api/parties/1").header("Authorization", basic("mina")))
+				.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void adminMayCancelAnotherUsersParty() throws Exception {
+		mvc.perform(delete("/api/parties/1").header("Authorization", basic("admin")))
+				.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void anotherUserMayNotCancelAParty() throws Exception {
+		mvc.perform(delete("/api/parties/1").header("Authorization", basic("omar")))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("party 1 belongs to another user"));
 	}
 
 	@Test
