@@ -182,6 +182,53 @@ class ApiFailureTest {
 	}
 
 	@Test
+	void loginWithWrongPasswordIs401() throws Exception {
+		mvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "username": "mina", "password": "wrongpass" }
+						"""))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("wrong username or password"));
+	}
+
+	@Test
+	void loginWithInvalidFieldsIs400() throws Exception {
+		mvc.perform(post("/api/auth/login")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "username": "mina", "password": "" }
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("request has invalid fields"));
+	}
+
+	@Test
+	void signupCreatesAUserAccount() throws Exception {
+		mvc.perform(post("/api/auth/signup")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "username": "newplayer1", "password": "securepass123" }
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.username").value("newplayer1"))
+				.andExpect(jsonPath("$.role").value("USER"))
+				.andExpect(jsonPath("$.password").doesNotExist());
+	}
+
+	@Test
+	void signupWithInvalidFieldsIs400() throws Exception {
+		mvc.perform(post("/api/auth/signup")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "username": "BAD", "password": "short" }
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("request has invalid fields"))
+				.andExpect(jsonPath("$.fieldErrors.length()").value(2));
+	}
+
+	@Test
 	void signupWithATakenNameIs409() throws Exception {
 		mvc.perform(post("/api/auth/signup")
 				.contentType(MediaType.APPLICATION_JSON)
