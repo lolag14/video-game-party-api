@@ -429,4 +429,38 @@ class ApiFailureTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.message").value("game 99 not found"));
 	}
+
+	@Test
+	void gameListIsPublic() throws Exception {
+		mvc.perform(get("/api/games"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(4));
+	}
+
+	@Test
+	void findingAGameIsPublic() throws Exception {
+		mvc.perform(get("/api/games/4"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("Rocket League"))
+				.andExpect(jsonPath("$.maxPlayers").value(4));
+	}
+
+	@Test
+	void listForAMissingGameIs404() throws Exception {
+		mvc.perform(get("/api/games/99/parties"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("game 99 not found"));
+	}
+
+	@Test
+	void loggedInUserCanCreateAPartyAsOwner() throws Exception {
+		mvc.perform(post("/api/games/4/parties")
+				.header("Authorization", basic("omar"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("HTTP owner test", startIn(20), 3)))
+				.andExpect(status().isCreated())
+				.andExpect(header().exists("Location"))
+				.andExpect(jsonPath("$.owner").value("omar"))
+				.andExpect(jsonPath("$.name").value("HTTP owner test"));
+	}
 }
