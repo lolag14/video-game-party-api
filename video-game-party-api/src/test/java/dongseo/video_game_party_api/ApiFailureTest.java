@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 // Needs the database from reset.sql. Each test is rolled back, so the starting data stays as it was.
@@ -77,6 +79,77 @@ class ApiFailureTest {
 						"""))
 				.andExpect(status().isCreated())
 				.andExpect(header().exists("Location"));
+	}
+
+	@Test
+	void aPlainUserCannotReplaceAGame() throws Exception {
+		mvc.perform(put("/api/games/4")
+				.header("Authorization", basic("mina"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Rocket League", "genre": "sports", "minPlayers": 2, "maxPlayers": 5,
+						  "releaseYear": 2015 }
+						"""))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("admin role required"));
+	}
+
+	@Test
+	void adminReplacesAGame() throws Exception {
+		mvc.perform(put("/api/games/4")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Rocket League Updated", "genre": "sports", "minPlayers": 2,
+						  "maxPlayers": 5, "releaseYear": 2015 }
+						"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.name").value("Rocket League Updated"));
+	}
+
+	@Test
+	void replacingAMissingGameIs404() throws Exception {
+		mvc.perform(put("/api/games/99")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Missing", "genre": "party", "minPlayers": 2, "maxPlayers": 4,
+						  "releaseYear": 2020 }
+						"""))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("game 99 not found"));
+	}
+
+	@Test
+	void aPlainUserCannotDeleteAGame() throws Exception {
+		mvc.perform(delete("/api/games/1").header("Authorization", basic("mina")))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("admin role required"));
+	}
+
+	@Test
+	void adminDeletesAGameWithoutParties() throws Exception {
+		MvcResult createResult = mvc.perform(post("/api/games")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Temporary game", "genre": "party", "minPlayers": 1,
+						  "maxPlayers": 4, "releaseYear": 2020 }
+						"""))
+				.andExpect(status().isCreated())
+				.andReturn();
+		String location = createResult.getResponse().getHeader("Location");
+		assertNotNull(location);
+
+		mvc.perform(delete(location).header("Authorization", basic("admin")))
+				.andExpect(status().isNoContent());
+	}
+
+	@Test
+	void deletingAMissingGameIs404() throws Exception {
+		mvc.perform(delete("/api/games/99").header("Authorization", basic("admin")))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("game 99 not found"));
 	}
 
 	@Test
@@ -270,6 +343,19 @@ class ApiFailureTest {
 				.content("""
 						{ "name": "Broken", "genre": "co-op", "minPlayers": 4, "maxPlayers": 2,
 						  "releaseYear": 2020 }
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("maxPlayers must be at least minPlayers"));
+	}
+
+	@Test
+	void replacementWithMaxPlayersBelowMinPlayersIs400() throws Exception {
+		mvc.perform(put("/api/games/4")
+				.header("Authorization", basic("admin"))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{ "name": "Rocket League", "genre": "sports", "minPlayers": 5,
+						  "maxPlayers": 2, "releaseYear": 2015 }
 						"""))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("maxPlayers must be at least minPlayers"));
