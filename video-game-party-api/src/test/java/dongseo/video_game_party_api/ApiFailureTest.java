@@ -127,6 +127,13 @@ class ApiFailureTest {
 	}
 
 	@Test
+	void partyDetailsRequireLogin() throws Exception {
+		mvc.perform(get("/api/parties/1"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("login required"));
+	}
+
+	@Test
 	void anAdminMayReadAnyParty() throws Exception {
 		mvc.perform(get("/api/parties/1").header("Authorization", basic("admin")))
 				.andExpect(status().isOk())

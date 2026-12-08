@@ -64,8 +64,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/games").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.PUT, "/api/games/*").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.DELETE, "/api/games/*").hasRole("ADMIN")
-						.requestMatchers(HttpMethod.GET, "/api/**").permitAll()
-						.requestMatchers("/api/games").permitAll()
+						.requestMatchers(HttpMethod.GET,
+								"/api/games", "/api/games/*", "/api/games/*/parties").permitAll()
 						.anyRequest().authenticated())
 				.httpBasic(b -> b.authenticationEntryPoint(entryPoint))
 				.oauth2ResourceServer(o -> o
