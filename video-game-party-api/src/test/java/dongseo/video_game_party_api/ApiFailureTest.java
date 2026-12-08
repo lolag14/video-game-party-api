@@ -157,6 +157,13 @@ class ApiFailureTest {
 	}
 
 	@Test
+	void partyListIsPublic() throws Exception {
+		mvc.perform(get("/api/parties/mine"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(6));
+	}
+
+	@Test
 	void deletingAGameWithPartiesIs409() throws Exception {
 		mvc.perform(delete("/api/games/4").header("Authorization", basic("admin")))
 				.andExpect(status().isConflict())

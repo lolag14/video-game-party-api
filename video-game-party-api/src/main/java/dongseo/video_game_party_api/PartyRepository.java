@@ -25,10 +25,9 @@ public interface PartyRepository extends JpaRepository<Party, Long> {
 			select p from Party p
 			join fetch p.game
 			join fetch p.owner
-			where p.owner.username = :username
 			order by p.startTime
 			""")
-	List<Party> findMine(@Param("username") String username);
+	List<Party> findAllParties();
 
 	boolean existsByOwnerUsernameAndGameIdAndStartTimeAndIdNot(
 			String username, Long gameId, LocalDateTime startTime, Long id);

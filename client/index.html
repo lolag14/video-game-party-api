@@ -42,8 +42,8 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <button onclick="createParty()">Create</button>
 </section>
 <section>
-<h3>My parties</h3>
-<button onclick="loadMine()">Show my parties</button>
+<h3>Parties</h3>
+<button onclick="loadAllParties()">Show parties</button>
 <ul id="mine"></ul>
 </section>
 <h3>Last response</h3>
@@ -51,7 +51,18 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <script>
 const API = 'http://localhost:8080/api';
 let token = localStorage.getItem('token');
+let claims = readTokenClaims();
 const $ = id => document.getElementById(id);
+if (claims && claims.sub) $('who').textContent = '(logged in as ' + claims.sub + ')';
+function readTokenClaims() {
+if (!token) return null;
+try {
+const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+return JSON.parse(atob(payload));
+} catch (e) {
+return null;
+}
+}
 async function call(method, path, body) {
 const headers = {};
 if (body) headers['Content-Type'] = 'application/json';
@@ -73,11 +84,13 @@ const r = await call('POST', '/auth/login', { username: $('user').value, passwor
 if (r.status === 200) {
 token = r.data.accessToken;
 localStorage.setItem('token', token);
-$('who').textContent = '(logged in as ' + $('user').value + ')';
+claims = readTokenClaims();
+$('who').textContent = '(logged in as ' + (claims ? claims.sub : $('user').value) + ')';
 }
 }
 function logout() {
 token = null;
+claims = null;
 localStorage.removeItem('token');
 $('who').textContent = '(not logged in)';
 }
@@ -110,16 +123,19 @@ name: $('pName').value,
 startTime: $('pStart').value ? $('pStart').value + ':00' : null,
 partySize: Number($('pSize').value)
 });
-loadMine();
+loadAllParties();
 }
-async function loadMine() {
+async function loadAllParties() {
 const r = await call('GET', '/parties/mine');
 $('mine').replaceChildren();
 if (r.status === 200) {
 r.data.forEach(p => {
-const cancel = document.createElement('button');
+let cancel = null;
+if (claims && (claims.sub === p.owner || claims.role === 'ADMIN')) {
+cancel = document.createElement('button');
 cancel.textContent = 'Cancel';
 cancel.onclick = () => cancelParty(p.id);
+}
 item($('mine'), '#' + p.id + ' ' + p.name + ' (game ' + p.gameId + ') ' + p.startTime + ', ' + p.partySize,
 cancel);
 });
@@ -127,7 +143,7 @@ cancel);
 }
 async function cancelParty(id) {
 await call('DELETE', '/parties/' + id);
-loadMine();
+loadAllParties();
 }
 </script>
 </body>

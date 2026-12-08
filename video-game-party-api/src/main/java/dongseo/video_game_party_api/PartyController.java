@@ -59,12 +59,11 @@ public class PartyController {
 				.body(PartyResponse.from(party));
 	}
 
-	@Operation(summary = "Lists the logged-in user's parties")
+	@Operation(summary = "Lists all parties, earliest first")
 	@ApiResponse(responseCode = "200", description = "Parties listed")
-	@ApiResponse(responseCode = "401", description = "Login required")
 	@GetMapping("/parties/mine")
-	public List<PartyResponse> mine(Authentication authentication) {
-		return partyService.findMine(authentication.getName()).stream()
+	public List<PartyResponse> listAll() {
+		return partyService.findAllParties().stream()
 				.map(PartyResponse::from)
 				.toList();
 	}

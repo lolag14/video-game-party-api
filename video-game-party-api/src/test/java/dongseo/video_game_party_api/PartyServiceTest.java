@@ -62,11 +62,11 @@ class PartyServiceTest {
 	}
 
 	@Test
-	void findMineReturnsTheUserParties() {
+	void findAllPartiesReturnsTheParties() {
 		Party ranked = new Party(rocketLeague, mina, now, "Ranked grind", soon, 3);
-		when(parties.findMine("mina")).thenReturn(List.of(ranked));
+		when(parties.findAllParties()).thenReturn(List.of(ranked));
 
-		assertEquals(List.of(ranked), service.findMine("mina"));
+		assertEquals(List.of(ranked), service.findAllParties());
 	}
 
 	@Test
