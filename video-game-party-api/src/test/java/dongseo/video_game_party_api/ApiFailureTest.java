@@ -134,6 +134,31 @@ class ApiFailureTest {
 	}
 
 	@Test
+	void creatingAPartyRequiresLogin() throws Exception {
+		mvc.perform(post("/api/games/4/parties")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("Anonymous party", startIn(3), 3)))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("login required"));
+	}
+
+	@Test
+	void updatingAPartyRequiresLogin() throws Exception {
+		mvc.perform(put("/api/parties/1")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(partyJson("Anonymous update", startIn(3), 3)))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("login required"));
+	}
+
+	@Test
+	void cancellingAPartyRequiresLogin() throws Exception {
+		mvc.perform(delete("/api/parties/1"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("login required"));
+	}
+
+	@Test
 	void anAdminMayReadAnyParty() throws Exception {
 		mvc.perform(get("/api/parties/1").header("Authorization", basic("admin")))
 				.andExpect(status().isOk())
