@@ -355,10 +355,20 @@ class ApiFailureTest {
 	}
 
 	@Test
-	void partyListIsPublic() throws Exception {
+	void partiesMineRequiresLogin() throws Exception {
 		mvc.perform(get("/api/parties/mine"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("login required"));
+	}
+
+	@Test
+	void partyListContainsOnlyTheLoggedInUsersParties() throws Exception {
+		mvc.perform(get("/api/parties/mine").header("Authorization", basic("mina")))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(6));
+				.andExpect(jsonPath("$.length()").value(3))
+				.andExpect(jsonPath("$[0].owner").value("mina"))
+				.andExpect(jsonPath("$[1].owner").value("mina"))
+				.andExpect(jsonPath("$[2].owner").value("mina"));
 	}
 
 	@Test

@@ -101,7 +101,7 @@ The starting games are:
 | P5 | DELETE | `/api/games/{id}` | Admin | 204, 401, 403, 404, 409 | Deletes a game |
 | C1 | POST | `/api/games/{gameId}/parties` | Logged in; becomes owner | 201, 400, 401, 404, 409 | Creates a party for a game |
 | C2 | GET | `/api/games/{gameId}/parties` | Anyone | 200, 404 | Lists a game's parties by start time |
-| C3 | GET | `/api/parties/mine` | Anyone | 200 | Lists all parties by start time |
+| C3 | GET | `/api/parties/mine` | Logged in | 200, 401 | Lists the caller's parties by start time |
 | C4 | GET | `/api/parties/{id}` | Owner or admin | 200, 401, 403, 404 | Finds a party |
 | C5 | PUT | `/api/parties/{id}` | Owner only | 200, 400, 401, 403, 404, 409 | Updates a party's name, start time, and size |
 | C6 | DELETE | `/api/parties/{id}` | Owner or admin | 204, 401, 403, 404 | Cancels a party |
@@ -148,10 +148,10 @@ written to the server log.
 
 ## Authentication
 
-Reading games, a game's parties, and the C3 party list is public. Signup and
-login are public too. All other endpoints require authentication. Only admins
-may create, replace, or delete games. A party can be read or cancelled by its
-owner or an admin; only its owner can update it.
+Reading games and a game's parties is public. Signup and login are public too.
+The C3 party list and the remaining endpoints require authentication. Only
+admins may create, replace, or delete games. A party can be read or cancelled
+by its owner or an admin; only its owner can update it.
 
 Log in at `POST /api/auth/login`, for example with
 `{ "username": "mina", "password": "mina1234" }`. The response contains a
@@ -204,17 +204,16 @@ Then open <http://localhost:5500>. The API's CORS allowlist already includes
 
 The browser demo is a single HTML page with JavaScript `fetch` calls to the
 API. It supports account signup and login, browsing and filtering games,
-viewing a game's parties, creating a party, browsing all parties, and
-cancelling parties owned by the logged-in user or any party as an admin. It
-runs at <http://localhost:5500>.
+viewing a game's parties, creating a party, and viewing and cancelling the
+logged-in user's own parties. It runs at <http://localhost:5500>.
 
 ## Demo script
 
 Start with the seeded database. Log in using the browser client or the API,
 then try:
 
-1. Call `GET /api/parties/mine` anonymously and note Mina's Rocket League
-   party and its start time in the public list.
+1. As `mina`, call `GET /api/parties/mine` and note the start time of her
+   Rocket League party.
 2. As `mina`, create another Rocket League party with that same start time;
    expect 409 (Rule A).
 3. As `mina`, try a Rocket League party of 6, or a start time 60 days ahead;

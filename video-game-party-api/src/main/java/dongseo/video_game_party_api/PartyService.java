@@ -30,8 +30,8 @@ public class PartyService {
 		return parties.findByGame(gameId);
 	}
 
-	public List<Party> findAllParties() {
-		return parties.findAllParties();
+	public List<Party> findMine(String username) {
+		return parties.findByOwnerUsername(username);
 	}
 
 	@Transactional(readOnly = true)

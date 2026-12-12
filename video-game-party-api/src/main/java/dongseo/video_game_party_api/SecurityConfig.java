@@ -59,7 +59,6 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
 						.requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/error").permitAll()
-						.requestMatchers(HttpMethod.GET, "/api/parties/mine").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/parties/**").authenticated()
 						.requestMatchers(HttpMethod.POST, "/api/games").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.PUT, "/api/games/*").hasRole("ADMIN")

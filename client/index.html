@@ -42,8 +42,8 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <button onclick="createParty()">Create</button>
 </section>
 <section>
-<h3>Parties</h3>
-<button onclick="loadAllParties()">Show parties</button>
+<h3>My parties</h3>
+<button onclick="loadMine()">Show my parties</button>
 <ul id="mine"></ul>
 </section>
 <h3>Last response</h3>
@@ -123,19 +123,16 @@ name: $('pName').value,
 startTime: $('pStart').value ? $('pStart').value + ':00' : null,
 partySize: Number($('pSize').value)
 });
-loadAllParties();
+loadMine();
 }
-async function loadAllParties() {
+async function loadMine() {
 const r = await call('GET', '/parties/mine');
 $('mine').replaceChildren();
 if (r.status === 200) {
 r.data.forEach(p => {
-let cancel = null;
-if (claims && (claims.sub === p.owner || claims.role === 'ADMIN')) {
-cancel = document.createElement('button');
+const cancel = document.createElement('button');
 cancel.textContent = 'Cancel';
 cancel.onclick = () => cancelParty(p.id);
-}
 item($('mine'), '#' + p.id + ' ' + p.name + ' (game ' + p.gameId + ') ' + p.startTime + ', ' + p.partySize,
 cancel);
 });
@@ -143,7 +140,7 @@ cancel);
 }
 async function cancelParty(id) {
 await call('DELETE', '/parties/' + id);
-loadAllParties();
+loadMine();
 }
 </script>
 </body>

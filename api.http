@@ -7,7 +7,7 @@
 @token = {{login.response.body.accessToken}}
 # Party start times must be within 30 days of today: edit @start if that date has passed.
 @start = 2026-12-12T19:00:00
-# Rule A: the start of mina's demo Rocket League party (reset day + 3 days, 20:00). Check it in the parties list.
+# Rule A: the start of mina's demo Rocket League party (reset day + 3 days, 20:00). Check it in her parties.
 @rlStart = 2026-12-06T20:00:00
 
 ### 1. List all games (expect 200 and 4 games, ordered by id)
@@ -227,10 +227,10 @@ Content-Type: application/json
 
 { "name": "Second try", "startTime": "{{rlStart}}", "partySize": 3 }
 
-### 43. List all parties without a login (expect 200 and 6 parties, earliest first)
+### 43. My parties without a login (expect 401)
 GET http://localhost:8080/api/parties/mine
 
-### 44. List all parties as mina (expect 200 and 6 parties)
+### 44. Mina's parties (expect 200 and 3 parties, earliest first)
 GET http://localhost:8080/api/parties/mine
 Authorization: {{mina}}
 
