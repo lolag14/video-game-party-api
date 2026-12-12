@@ -223,3 +223,5 @@ then try:
 5. As `admin`, call `DELETE /api/games/4`; expect 409 because it has parties.
 6. As `admin`, replace game 3 with `maxPlayers` set to 5; expect 409 because
    Among Us parties have sizes 8 and 6.
+
+AI notice: Since the project scale is quite large it was hard to get started, so I used AI to plan out the steps in which I should execute the project. Anywhere I got stuck I asked Claude how to proceed. I also used it to generate http tests and table sections of the README.
