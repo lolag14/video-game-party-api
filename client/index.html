@@ -34,6 +34,11 @@ pre { background: #f4f4f4; padding: .5rem; max-height: 240px; overflow: auto; }
 <ul id="parties"></ul>
 </section>
 <section>
+<h3>View one party</h3>
+<input id="viewId" type="number" min="1" value="1" aria-label="Party ID">
+<button onclick="call('GET', '/parties/' + document.getElementById('viewId').value)">View party</button>
+</section>
+<section>
 <h3>Create a party</h3>
 <input id="pGame" placeholder="game id" size="8">
 <input id="pName" placeholder="party name">
