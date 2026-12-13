@@ -66,7 +66,7 @@ return null;
 async function call(method, path, body) {
 const headers = {};
 if (body) headers['Content-Type'] = 'application/json';
-if (token) headers['Authorization'] = 'Bearer ' + token;
+if (token && !path.startsWith('/auth/')) headers['Authorization'] = 'Bearer ' + token;
 const res = await fetch(API + path, {
 method, headers, body: body ? JSON.stringify(body) : undefined
 });
