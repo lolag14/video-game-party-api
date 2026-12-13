@@ -200,6 +200,13 @@ python -m http.server 5500 --directory client
 Then open <http://localhost:5500>. The API's CORS allowlist already includes
 `http://localhost:5500` and `http://127.0.0.1:5500`.
 
+To stop, press Ctrl+C in the client and Compose terminals. Then, from this
+directory, remove the containers and database data:
+
+```shell
+docker compose down -v
+```
+
 ## Client
 
 The browser demo is a single HTML page with JavaScript `fetch` calls to the
