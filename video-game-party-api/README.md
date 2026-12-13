@@ -5,6 +5,7 @@ parties, built with Spring Boot 4, Java 21, Spring Data JPA, MySQL, and JWT.
 
 ## Contents
 
+- [Quick start](#quick-start)
 - [Run](#run)
 - [Database](#database)
 - [Entities](#entities)
@@ -15,6 +16,32 @@ parties, built with Spring Boot 4, Java 21, Spring Data JPA, MySQL, and JWT.
 - [Docker](#docker)
 - [Client](#client)
 - [Demo script](#demo-script)
+
+## Quick start
+
+Open Docker Desktop first. Run all commands from the repository root
+(the folder that contains `client` and `reset.sql`).
+
+Terminal 1, start with fresh demo data:
+
+```shell
+docker compose -f video-game-party-api/docker-compose.yml down -v
+docker compose -f video-game-party-api/docker-compose.yml up --build
+```
+
+Terminal 2, serve the client:
+
+```shell
+python -m http.server 5500 --directory client
+```
+
+Open <http://localhost:5500> and log in as `mina` / `mina1234`.
+
+To stop, press Ctrl+C in both terminals, then run:
+
+```shell
+docker compose -f video-game-party-api/docker-compose.yml down -v
+```
 
 ## Run
 
